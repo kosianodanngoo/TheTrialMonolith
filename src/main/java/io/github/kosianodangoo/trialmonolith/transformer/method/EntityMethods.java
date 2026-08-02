@@ -14,10 +14,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.ForgeConfig;
 import net.minecraftforge.server.timings.TimeTracker;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Consumer;
 
 @SuppressWarnings("unused")
+@ApiStatus.Internal
 public class EntityMethods {
     public static boolean shouldReplaceHealthMethod(Entity entity) {
         return EntityHelper.isSoulProtected(entity) || EntityHelper.getSoulDamage(entity) >= 1;
@@ -33,7 +35,7 @@ public class EntityMethods {
         return 20;
     }
 
-    public static float getHealth(float health, LivingEntity livingEntity) {
+    public static float modifyHealth(float health, LivingEntity livingEntity) {
         if (EntityHelper.isSoulProtected(livingEntity)) {
             health = Math.max(livingEntity.getMaxHealth(), 1);
         }
@@ -47,7 +49,7 @@ public class EntityMethods {
         return EntityHelper.getSoulDamage(entity) >= 1;
     }
 
-    public static boolean isDeadOrDying(boolean deadOrDying, LivingEntity livingEntity) {
+    public static boolean modifyDeadOrDying(boolean deadOrDying, LivingEntity livingEntity) {
         return ((!EntityHelper.isSoulProtected(livingEntity)) && deadOrDying) || EntityHelper.getSoulDamage(livingEntity) >= 1;
     }
 
@@ -55,11 +57,11 @@ public class EntityMethods {
         return !replaceIsDeadOrDying(entity);
     }
 
-    public static boolean isAlive(boolean alive, Entity entity) {
+    public static boolean modifyAlive(boolean alive, Entity entity) {
         return (EntityHelper.isSoulProtected(entity) || alive) && EntityHelper.getSoulDamage(entity) < 1;
     }
 
-    public static Entity.RemovalReason getRemovalReason(Entity.RemovalReason removalReason, Entity entity) {
+    public static Entity.RemovalReason modifyRemovalReason(Entity.RemovalReason removalReason, Entity entity) {
         if (EntityHelper.getSoulDamage(entity) >= 10 && !(entity instanceof Player)) {
             return Entity.RemovalReason.KILLED;
         }
@@ -69,7 +71,7 @@ public class EntityMethods {
         return removalReason;
     }
 
-    public static boolean isRemoved(boolean removed, Entity entity) {
+    public static boolean modifyRemoved(boolean removed, Entity entity) {
         if (EntityHelper.getSoulDamage(entity) >= 10 && !(entity instanceof Player)) {
             return true;
         }

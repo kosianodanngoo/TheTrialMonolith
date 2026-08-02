@@ -67,7 +67,7 @@ public class GenericTransformer {
                             method.instructions.insertBefore(methodInsn, new InsnNode(Opcodes.DUP));
                             InsnList insnList = new InsnList();
                             insnList.add(new InsnNode(Opcodes.SWAP));
-                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "getHealth", "(FLnet/minecraft/world/entity/LivingEntity;)F"));
+                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyHealth", "(FLnet/minecraft/world/entity/LivingEntity;)F"));
                             method.instructions.insert(methodInsn, insnList);
                             method.maxStack += 1;
                             modified = true;
@@ -75,7 +75,7 @@ public class GenericTransformer {
                             method.instructions.insertBefore(methodInsn, new InsnNode(Opcodes.DUP));
                             InsnList insnList = new InsnList();
                             insnList.add(new InsnNode(Opcodes.SWAP));
-                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "isDeadOrDying", "(ZLnet/minecraft/world/entity/LivingEntity;)Z"));
+                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyDeadOrDying", "(ZLnet/minecraft/world/entity/LivingEntity;)Z"));
                             method.instructions.insert(methodInsn, insnList);
                             method.maxStack += 1;
                             modified = true;
@@ -83,7 +83,7 @@ public class GenericTransformer {
                             method.instructions.insertBefore(methodInsn, new InsnNode(Opcodes.DUP));
                             InsnList insnList = new InsnList();
                             insnList.add(new InsnNode(Opcodes.SWAP));
-                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "isAlive", "(ZLnet/minecraft/world/entity/Entity;)Z"));
+                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyAlive", "(ZLnet/minecraft/world/entity/Entity;)Z"));
                             method.instructions.insert(methodInsn, insnList);
                             method.maxStack += 1;
                             modified = true;
@@ -91,7 +91,7 @@ public class GenericTransformer {
                             method.instructions.insertBefore(methodInsn, new InsnNode(Opcodes.DUP));
                             InsnList insnList = new InsnList();
                             insnList.add(new InsnNode(Opcodes.SWAP));
-                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "isRemoved", "(ZLnet/minecraft/world/entity/Entity;)Z"));
+                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyRemoved", "(ZLnet/minecraft/world/entity/Entity;)Z"));
                             method.instructions.insert(methodInsn, insnList);
                             method.maxStack += 1;
                             modified = true;
@@ -99,7 +99,7 @@ public class GenericTransformer {
                             method.instructions.insertBefore(methodInsn, new InsnNode(Opcodes.DUP));
                             InsnList insnList = new InsnList();
                             insnList.add(new InsnNode(Opcodes.SWAP));
-                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "getRemovalReason", "(Lnet/minecraft/world/entity/Entity$RemovalReason;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/entity/Entity$RemovalReason;"));
+                            insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyRemovalReason", "(Lnet/minecraft/world/entity/Entity$RemovalReason;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/entity/Entity$RemovalReason;"));
                             method.instructions.insert(methodInsn, insnList);
                             method.maxStack += 1;
                             modified = true;
@@ -129,7 +129,7 @@ public class GenericTransformer {
                     if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/LivingEntity", "m_21223_", "getHealth", "()F", false)) {
                         InsnList insnList = new InsnList();
                         insnList.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "getHealth", "(FLnet/minecraft/world/entity/LivingEntity;)F"));
+                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyHealth", "(FLnet/minecraft/world/entity/LivingEntity;)F"));
                         method.instructions.insertBefore(insn, insnList);
                         method.maxStack += 1;
                         modified = true;
@@ -138,21 +138,21 @@ public class GenericTransformer {
                     if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/LivingEntity", "m_21224_", "isDeadOrDying", "()Z", false)) {
                         InsnList insnList = new InsnList();
                         insnList.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "isDeadOrDying", "(ZLnet/minecraft/world/entity/LivingEntity;)Z"));
+                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyDeadOrDying", "(ZLnet/minecraft/world/entity/LivingEntity;)Z"));
                         method.instructions.insertBefore(insn, insnList);
                         method.maxStack += 1;
                         modified = true;
                     } else if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/Entity", "m_6084_", "isAlive", "()Z", false)) {
                         InsnList insnList = new InsnList();
                         insnList.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "isAlive", "(ZLnet/minecraft/world/entity/Entity;)Z"));
+                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyAlive", "(ZLnet/minecraft/world/entity/Entity;)Z"));
                         method.instructions.insertBefore(insn, insnList);
                         method.maxStack += 1;
                         modified = true;
                     } else if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/Entity", "m_213877_", "isRemoved", "()Z", false)) {
                         InsnList insnList = new InsnList();
                         insnList.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "isRemoved", "(ZLnet/minecraft/world/entity/Entity;)Z"));
+                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyRemoved", "(ZLnet/minecraft/world/entity/Entity;)Z"));
                         method.instructions.insertBefore(insn, insnList);
                         method.maxStack += 1;
                         modified = true;
@@ -161,7 +161,7 @@ public class GenericTransformer {
                     if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/Entity", "m_146911_", "getRemovalReason", "()Lnet/minecraft/world/entity/Entity$RemovalReason;", false)) {
                         InsnList insnList = new InsnList();
                         insnList.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "getRemovalReason", "(Lnet/minecraft/world/entity/Entity$RemovalReason;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/entity/Entity$RemovalReason;"));
+                        insnList.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "modifyRemovalReason", "(Lnet/minecraft/world/entity/Entity$RemovalReason;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/entity/Entity$RemovalReason;"));
                         method.instructions.insertBefore(insn, insnList);
                         method.maxStack += 1;
                         modified = true;
