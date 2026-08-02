@@ -246,6 +246,9 @@ public class InvaderMonolithEntity extends Monster implements ISoulDamage, ISoul
 
     @Override
     public void remove(@NotNull RemovalReason p_276115_) {
+        if (this.isDeadOrDying()) {
+            super.remove(p_276115_);
+        }
     }
 
     @Override
