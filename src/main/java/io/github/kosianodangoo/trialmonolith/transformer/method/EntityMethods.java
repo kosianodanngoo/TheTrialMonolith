@@ -50,7 +50,7 @@ public class EntityMethods {
     }
 
     public static boolean modifyDeadOrDying(boolean deadOrDying, LivingEntity livingEntity) {
-        return ((!EntityHelper.isSoulProtected(livingEntity)) && deadOrDying) || EntityHelper.getSoulDamage(livingEntity) >= 1;
+        return (deadOrDying && !EntityHelper.isSoulProtected(livingEntity)) || EntityHelper.getSoulDamage(livingEntity) >= 1;
     }
 
     public static boolean replaceIsAlive(Entity entity) {
@@ -58,7 +58,7 @@ public class EntityMethods {
     }
 
     public static boolean modifyAlive(boolean alive, Entity entity) {
-        return (EntityHelper.isSoulProtected(entity) || alive) && EntityHelper.getSoulDamage(entity) < 1;
+        return (alive || EntityHelper.isSoulProtected(entity)) && EntityHelper.getSoulDamage(entity) < 1;
     }
 
     public static Entity.RemovalReason modifyRemovalReason(Entity.RemovalReason removalReason, Entity entity) {
