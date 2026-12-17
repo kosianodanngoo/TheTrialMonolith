@@ -147,8 +147,8 @@ public class GenericTransformer {
                 }
                 if (insn.getOpcode() == Opcodes.FRETURN) {
                     if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/LivingEntity", "m_21223_", "getHealth", "()F", false)) {
-                        AbstractInsnNode next = insn.getNext();
-                        if (next != null && next.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
+                        AbstractInsnNode previous = insn.getPrevious();
+                        if (previous instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                             continue;
                         }
                         InsnList insnList = new InsnList();
@@ -160,8 +160,8 @@ public class GenericTransformer {
                     }
                 } else if (insn.getOpcode() == Opcodes.IRETURN) {
                     if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/LivingEntity", "m_21224_", "isDeadOrDying", "()Z", false)) {
-                        AbstractInsnNode next = insn.getNext();
-                        if (next != null && next.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
+                        AbstractInsnNode previous = insn.getPrevious();
+                        if (previous instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                             continue;
                         }
                         InsnList insnList = new InsnList();
@@ -171,8 +171,8 @@ public class GenericTransformer {
                         method.maxStack += 1;
                         modified = true;
                     } else if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/Entity", "m_6084_", "isAlive", "()Z", false)) {
-                        AbstractInsnNode next = insn.getNext();
-                        if (next != null && next.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
+                        AbstractInsnNode previous = insn.getPrevious();
+                        if (previous instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                             continue;
                         }
                         InsnList insnList = new InsnList();
@@ -182,8 +182,8 @@ public class GenericTransformer {
                         method.maxStack += 1;
                         modified = true;
                     } else if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/Entity", "m_213877_", "isRemoved", "()Z", false)) {
-                        AbstractInsnNode next = insn.getNext();
-                        if (next != null && next.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
+                        AbstractInsnNode previous = insn.getPrevious();
+                        if (previous instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                             continue;
                         }
                         InsnList insnList = new InsnList();
@@ -195,8 +195,8 @@ public class GenericTransformer {
                     }
                 } else if (insn.getOpcode() == Opcodes.ARETURN) {
                     if (isSameMethod(classNode.name, method, "net/minecraft/world/entity/Entity", "m_146911_", "getRemovalReason", "()Lnet/minecraft/world/entity/Entity$RemovalReason;", false)) {
-                        AbstractInsnNode next = insn.getNext();
-                        if (next != null && next.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
+                        AbstractInsnNode previous = insn.getPrevious();
+                        if (previous instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                             continue;
                         }
                         InsnList insnList = new InsnList();
@@ -213,7 +213,7 @@ public class GenericTransformer {
                 if (second != null && second.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                     continue;
                 }
-                injectHead(method,
+                needsFrames |= injectHead(method,
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "shouldReplaceHealthMethod", "(Lnet/minecraft/world/entity/Entity;)Z", false),
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "replaceGetHealth", "(Lnet/minecraft/world/entity/LivingEntity;)F", false),
                         new InsnNode(Opcodes.FRETURN));
@@ -224,7 +224,7 @@ public class GenericTransformer {
                 if (second != null && second.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                     continue;
                 }
-                injectHead(method,
+                needsFrames |= injectHead(method,
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "shouldReplaceHealthMethod", "(Lnet/minecraft/world/entity/Entity;)Z", false),
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "replaceIsDeadOrDying", "(Lnet/minecraft/world/entity/Entity;)Z", false),
                         new InsnNode(Opcodes.IRETURN));
@@ -235,7 +235,7 @@ public class GenericTransformer {
                 if (second != null && second.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                     continue;
                 }
-                injectHead(method,
+                needsFrames |= injectHead(method,
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "shouldReplaceHealthMethod", "(Lnet/minecraft/world/entity/Entity;)Z", false),
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "replaceIsAlive", "(Lnet/minecraft/world/entity/Entity;)Z", false),
                         new InsnNode(Opcodes.IRETURN));
@@ -246,7 +246,7 @@ public class GenericTransformer {
                 if (second != null && second.getNext() instanceof MethodInsnNode methodInsnNode && methodInsnNode.owner.equals(ENTITY_METHODS)) {
                     continue;
                 }
-                injectHead(method,
+                needsFrames |= injectHead(method,
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "shouldReplaceIsPickable", "(Lnet/minecraft/world/entity/Entity;)Z", false),
                         new MethodInsnNode(Opcodes.INVOKESTATIC, ENTITY_METHODS, "replaceIsPickable", "(Lnet/minecraft/world/entity/Entity;)Z", false),
                         new InsnNode(Opcodes.IRETURN));
@@ -266,7 +266,12 @@ public class GenericTransformer {
         return !modified ? ILaunchPluginService.ComputeFlags.NO_REWRITE : (needsFrames ? ILaunchPluginService.ComputeFlags.COMPUTE_FRAMES : ILaunchPluginService.ComputeFlags.SIMPLE_REWRITE);
     }
 
-    public static void injectHead(MethodNode method, MethodInsnNode judgeMethod, MethodInsnNode replaceMethod, InsnNode returnInsn) {
+    public static boolean injectHead(MethodNode method, MethodInsnNode judgeMethod, MethodInsnNode replaceMethod, InsnNode returnInsn) {
+        Iterator<AbstractInsnNode> iterator = method.instructions.iterator();
+        boolean expanded = false;
+        while (iterator.hasNext()) {
+             expanded |= iterator.next() instanceof FrameNode frameNode && frameNode.getOpcode() == Opcodes.F_NEW;
+        }
         LabelNode skipLabelNode = new LabelNode(new Label());
         InsnList insnList = new InsnList();
         insnList.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -276,8 +281,11 @@ public class GenericTransformer {
         insnList.add(replaceMethod);
         insnList.add(returnInsn);
         insnList.add(skipLabelNode);
-        insnList.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        if (!expanded) {
+            insnList.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        }
         method.instructions.insertBefore(method.instructions.getFirst(), insnList);
+        return expanded;
     }
 
     public static boolean isSameMethod(String owner, MethodInsnNode methodInsn, String superClass, String obfName, String name, String desc, boolean isInterface) {
