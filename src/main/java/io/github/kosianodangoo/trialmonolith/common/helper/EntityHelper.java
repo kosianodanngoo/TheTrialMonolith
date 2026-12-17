@@ -106,14 +106,20 @@ public class EntityHelper {
 
     public static void setSoulDamageForce(Entity entity, float damage) {
         if (entity instanceof ISoulDamage soulDamage) {
-            float currentDamage = soulDamage.the_trial_monolith$getSoulDamage();
-            soulDamage.the_trial_monolith$setSoulDamage(damage);
-            if (currentDamage < 1 && soulDamage.the_trial_monolith$getSoulDamage() >= 1) {
-                onSoulDeath(entity);
-            }
-            if (currentDamage < 10 && soulDamage.the_trial_monolith$getSoulDamage() >= 10) {
-                onSoulRemove(entity);
-            }
+            setSoulDamageForce(entity, soulDamage, damage);
+        }
+    }
+
+    private static void setSoulDamageForce(Entity entity, ISoulDamage soulDamage, float damage) {
+        float currentDamage = soulDamage.the_trial_monolith$getSoulDamage();
+        soulDamage.the_trial_monolith$setSoulDamage(damage);
+        float newDamage = soulDamage.the_trial_monolith$getSoulDamage();
+        if (currentDamage < 1 && newDamage >= 1) {
+            onSoulDeath(entity);
+            newDamage = soulDamage.the_trial_monolith$getSoulDamage();
+        }
+        if (currentDamage < 10 && newDamage >= 10) {
+            onSoulRemove(entity);
         }
     }
 
@@ -189,13 +195,16 @@ public class EntityHelper {
 
     public static void addSoulDamage(Entity entity, float damage) {
         if (entity instanceof ISoulDamage soulDamage) {
-            setSoulDamage(entity, damage + soulDamage.the_trial_monolith$getSoulDamage());
+            float newDamage = damage + soulDamage.the_trial_monolith$getSoulDamage();
+            if (!isImmuneToSoulDamage(entity)) {
+                setSoulDamageForce(entity, soulDamage, newDamage);
+            }
         }
     }
 
     public static void addSoulDamageForce(Entity entity, float damage) {
         if (entity instanceof ISoulDamage soulDamage) {
-            setSoulDamageForce(entity, damage + soulDamage.the_trial_monolith$getSoulDamage());
+            setSoulDamageForce(entity, soulDamage, damage + soulDamage.the_trial_monolith$getSoulDamage());
         }
     }
 
@@ -214,7 +223,7 @@ public class EntityHelper {
 
     public static void toggleSoulProtected(Entity entity) {
         if (entity instanceof ISoulProtection soulProtection) {
-            setSoulProtected(entity, !soulProtection.the_trial_monolith$isSoulProtected());
+            soulProtection.the_trial_monolith$setSoulProtected(!soulProtection.the_trial_monolith$isSoulProtected());
         }
     }
 
@@ -253,7 +262,7 @@ public class EntityHelper {
 
     public static void toggleOverClocked(Entity entity) {
         if (entity instanceof IOverClocker overClocker) {
-            setOverClocked(entity, !overClocker.the_trial_monolith$isOverClocked());
+            overClocker.the_trial_monolith$setOverClocked(!overClocker.the_trial_monolith$isOverClocked());
         }
     }
 
@@ -272,7 +281,7 @@ public class EntityHelper {
 
     public static void toggleHighDimensionalBarrier(Entity entity) {
         if (entity instanceof IHighDimensionalBarrier highDimensionalBarrier) {
-            setHighDimensionalBarrier(entity, !highDimensionalBarrier.the_trial_monolith$hasHighDimensionalBarrier());
+            highDimensionalBarrier.the_trial_monolith$setHighDimensionalBarrier(!highDimensionalBarrier.the_trial_monolith$hasHighDimensionalBarrier());
         }
     }
 
@@ -298,7 +307,7 @@ public class EntityHelper {
 
     public static void toggleDimensionalCore(Entity entity) {
         if (entity instanceof IDimensionalCore dimensionalCore) {
-            setDimensionalCore(entity, !dimensionalCore.the_trial_monolith$hasDimensionalCore());
+            dimensionalCore.the_trial_monolith$setDimensionalCore(!dimensionalCore.the_trial_monolith$hasDimensionalCore());
         }
     }
 }

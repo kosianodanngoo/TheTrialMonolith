@@ -2,7 +2,6 @@ package io.github.kosianodangoo.trialmonolith.mixin;
 
 import io.github.kosianodangoo.trialmonolith.api.mixin.*;
 import io.github.kosianodangoo.trialmonolith.common.helper.EntityHelper;
-import io.github.kosianodangoo.trialmonolith.common.helper.MixinMethodHelper;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -11,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraftforge.common.capabilities.CapabilityProvider;
@@ -42,6 +40,17 @@ public abstract class EntityMixin extends CapabilityProvider<Entity> implements 
     private static final EntityDataAccessor<Boolean> the_trial_monolith$DATA_HIGH_DIMENSIONAL_BARRIER = EntityHelper.DATA_HIGH_DIMENSIONAL_BARRIER;
     @Unique
     private static final EntityDataAccessor<Boolean> the_trial_monolith$DATA_DIMENSIONAL_CORE = EntityHelper.DATA_DIMENSIONAL_CORE;
+
+    @Unique
+    private static final int the_trial_monolith$SOUL_DAMAGE_ID = the_trial_monolith$DATA_SOUL_DAMAGE_ID.getId();
+    @Unique
+    private static final int the_trial_monolith$SOUL_PROTECTION_ID = the_trial_monolith$DATA_SOUL_PROTECTION_ID.getId();
+    @Unique
+    private static final int the_trial_monolith$OVER_CLOCKER_ID = the_trial_monolith$DATA_OVER_CLOCKER_ID.getId();
+    @Unique
+    private static final int the_trial_monolith$HIGH_DIMENSIONAL_BARRIER_ID = the_trial_monolith$DATA_HIGH_DIMENSIONAL_BARRIER.getId();
+    @Unique
+    private static final int the_trial_monolith$DIMENSIONAL_CORE_ID = the_trial_monolith$DATA_DIMENSIONAL_CORE.getId();
 
     @Unique
     private float the_trial_monolith$internalSoulDamage = 0;
@@ -248,15 +257,19 @@ public abstract class EntityMixin extends CapabilityProvider<Entity> implements 
         if (!the_trial_monolith$initialized) {
             return;
         }
-        if (the_trial_monolith$DATA_SOUL_DAMAGE_ID.equals(dataAccessor)) {
+        if (dataAccessor == null || dataAccessor.getClass() != EntityDataAccessor.class) {
+            return;
+        }
+        int id = dataAccessor.getId();
+        if (id == the_trial_monolith$SOUL_DAMAGE_ID) {
             the_trial_monolith$internalSoulDamage = this.entityData.get(the_trial_monolith$DATA_SOUL_DAMAGE_ID);
-        } else if (the_trial_monolith$DATA_SOUL_PROTECTION_ID.equals(dataAccessor)) {
+        } else if (id == the_trial_monolith$SOUL_PROTECTION_ID) {
             the_trial_monolith$internalSoulProtection = this.entityData.get(the_trial_monolith$DATA_SOUL_PROTECTION_ID);
-        } else if (the_trial_monolith$DATA_OVER_CLOCKER_ID.equals(dataAccessor)) {
+        } else if (id == the_trial_monolith$OVER_CLOCKER_ID) {
             the_trial_monolith$internalOverclocked = this.entityData.get(the_trial_monolith$DATA_OVER_CLOCKER_ID);
-        } else if (the_trial_monolith$DATA_HIGH_DIMENSIONAL_BARRIER.equals(dataAccessor)) {
+        } else if (id == the_trial_monolith$HIGH_DIMENSIONAL_BARRIER_ID) {
             the_trial_monolith$internalHighDimensionalBarrier = this.entityData.get(the_trial_monolith$DATA_HIGH_DIMENSIONAL_BARRIER);
-        } else if (the_trial_monolith$DATA_DIMENSIONAL_CORE.equals(dataAccessor)) {
+        } else if (id == the_trial_monolith$DIMENSIONAL_CORE_ID) {
             the_trial_monolith$internalDimensionalCore = this.entityData.get(the_trial_monolith$DATA_DIMENSIONAL_CORE);
         }
     }

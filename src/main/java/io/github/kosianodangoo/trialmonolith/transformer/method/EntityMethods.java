@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfig;
 import net.minecraftforge.server.timings.TimeTracker;
 import org.jetbrains.annotations.ApiStatus;
@@ -36,11 +37,18 @@ public class EntityMethods {
     }
 
     public static float modifyHealth(float health, LivingEntity livingEntity) {
-        if (EntityHelper.isSoulProtected(livingEntity)) {
-            health = Math.max(livingEntity.getMaxHealth(), 1);
+        boolean soulProtected = EntityHelper.isSoulProtected(livingEntity);
+        float soulDamage = EntityHelper.getSoulDamage(livingEntity);
+        boolean hasSoulDamage = soulDamage > 0;
+        if (!soulProtected && !hasSoulDamage) {
+            return health;
         }
-        if (EntityHelper.getSoulDamage(livingEntity) > 0) {
-            return Math.min(health, livingEntity.getMaxHealth() * (1 - EntityHelper.getSoulDamage(livingEntity)));
+        float maxHealth = livingEntity.getMaxHealth();
+        if (soulProtected) {
+            health = Math.max(maxHealth, 1);
+        }
+        if (hasSoulDamage) {
+            return Math.min(health, maxHealth * (1 - soulDamage));
         }
         return health;
     }
@@ -54,7 +62,7 @@ public class EntityMethods {
     }
 
     public static boolean replaceIsAlive(Entity entity) {
-        return !replaceIsDeadOrDying(entity);
+        return EntityHelper.getSoulDamage(entity) < 1;
     }
 
     public static boolean modifyAlive(boolean alive, Entity entity) {
@@ -62,7 +70,7 @@ public class EntityMethods {
     }
 
     public static Entity.RemovalReason modifyRemovalReason(Entity.RemovalReason removalReason, Entity entity) {
-        if (EntityHelper.getSoulDamage(entity) >= 10 && !(entity instanceof Player)) {
+        if (!(entity instanceof Player) && EntityHelper.getSoulDamage(entity) >= 10) {
             return Entity.RemovalReason.KILLED;
         }
         if (EntityHelper.isSoulProtected(entity) && !EntityHelper.shouldBypassProtection(entity)) {
@@ -72,7 +80,7 @@ public class EntityMethods {
     }
 
     public static boolean modifyRemoved(boolean removed, Entity entity) {
-        if (EntityHelper.getSoulDamage(entity) >= 10 && !(entity instanceof Player)) {
+        if (!(entity instanceof Player) && EntityHelper.getSoulDamage(entity) >= 10) {
             return true;
         }
         if (EntityHelper.isSoulProtected(entity) && !EntityHelper.shouldBypassProtection(entity)) {
@@ -96,7 +104,7 @@ public class EntityMethods {
     public static void updateLastTicks(ServerLevel serverLevel) {
         serverLevel.entityTickList.forEach(entity -> {
             if (entity instanceof ITickTracker tickTracker) {
-                if (!entity.isPassenger() && shouldOverrideTick(entity) && shouldForceTick(entity)) {
+                if (!entity.isPassenger() && shouldForceTick(entity, tickTracker) && shouldOverrideTick(entity)) {
                     newGuardEntityTick(serverLevel::tickNonPassenger, entity);
                 }
                 tickTracker.the_trial_monolith$markUpdating(true);
@@ -106,19 +114,24 @@ public class EntityMethods {
     }
 
     public static boolean shouldForceTick(Entity entity) {
-        return entity instanceof ITickTracker tickTracker && tickTracker.the_trial_monolith$getLastTickCount() == entity.tickCount && !tickTracker.the_trial_monolith$isUpdating();
+        return entity instanceof ITickTracker tickTracker && shouldForceTick(entity, tickTracker);
+    }
+
+    private static boolean shouldForceTick(Entity entity, ITickTracker tickTracker) {
+        return tickTracker.the_trial_monolith$getLastTickCount() == entity.tickCount && !tickTracker.the_trial_monolith$isUpdating();
     }
 
     public static void tickOverride(Consumer<Entity> consumer, Entity entity) {
         consumer.accept(entity);
-        if (!entity.isPassenger() && shouldForceTick(entity)) {
-            if (entity.level() instanceof ServerLevel serverLevel) {
-                newGuardEntityTick(serverLevel::tickNonPassenger, entity);
-            } else if (entity.level() instanceof ClientLevel clientLevel) {
-                newGuardEntityTick(clientLevel::tickNonPassenger, entity);
-            }
-        }
         if (entity instanceof ITickTracker tickTracker) {
+            if (!entity.isPassenger() && shouldForceTick(entity, tickTracker)) {
+                Level level = entity.level();
+                if (level instanceof ServerLevel serverLevel) {
+                    newGuardEntityTick(serverLevel::tickNonPassenger, entity);
+                } else if (level instanceof ClientLevel clientLevel) {
+                    newGuardEntityTick(clientLevel::tickNonPassenger, entity);
+                }
+            }
             tickTracker.the_trial_monolith$markUpdating(false);
         }
     }
@@ -131,7 +144,7 @@ public class EntityMethods {
             CrashReport crashreport = CrashReport.forThrowable(throwable, "Ticking entity");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Entity being ticked");
             entity.fillCrashReportCategory(crashreportcategory);
-            if (!(Boolean) ForgeConfig.SERVER.removeErroringEntities.get()) {
+            if (!ForgeConfig.SERVER.removeErroringEntities.get()) {
                 throw new ReportedException(crashreport);
             }
 
