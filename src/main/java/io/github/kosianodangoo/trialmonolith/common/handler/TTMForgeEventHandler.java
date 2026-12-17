@@ -77,7 +77,7 @@ public class TTMForgeEventHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAttackEntity(AttackEntityEvent event) {
-        if (EntityHelper.hasHighDimensionalBarrier(event.getEntity())) {
+        if (EntityHelper.hasHighDimensionalBarrier(event.getTarget())) {
             event.setCanceled(true);
         }
     }
