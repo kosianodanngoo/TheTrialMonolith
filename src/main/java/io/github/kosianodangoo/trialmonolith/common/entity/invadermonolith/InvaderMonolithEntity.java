@@ -318,4 +318,9 @@ public class InvaderMonolithEntity extends Monster implements ISoulDamage, ISoul
         }
         return super.getZ();
     }
+
+    @Override
+    public float getMaxHealth() {
+        return Float.POSITIVE_INFINITY;
+    }
 }

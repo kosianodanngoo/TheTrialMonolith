@@ -21,15 +21,6 @@ public abstract class LivingEntityMixin extends Entity {
         super(pEntityType, pLevel);
     }
 
-    @Inject(method = "getMaxHealth", at = @At("HEAD"), cancellable = true)
-    public void getMaxHealthMixin(CallbackInfoReturnable<Float> cir) {
-        if ((Object) this instanceof TrialMonolithEntity) {
-            cir.setReturnValue(TrialMonolithConfig.trialMonolithHealth);
-        } else if ((Object) this instanceof InvaderMonolithEntity) {
-            cir.setReturnValue(Float.POSITIVE_INFINITY);
-        }
-    }
-
     @Inject(method = "tickDeath", at = @At("HEAD"), cancellable = true)
     public void tickDeathMixin(CallbackInfo ci) {
         if (EntityHelper.cannotBeRemoved(this)) {

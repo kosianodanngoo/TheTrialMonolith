@@ -245,4 +245,9 @@ public class TrialMonolithEntity extends Monster {
             super.die(p_21014_);
         }
     }
+
+    @Override
+    public float getMaxHealth() {
+        return Math.max(super.getMaxHealth(), TrialMonolithConfig.trialMonolithHealth);
+    }
 }
